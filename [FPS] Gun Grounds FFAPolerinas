@@ -1,0 +1,415 @@
+-- [FPS] Gun Grounds FFA #POLERİNAS - ULTRASONIC GUI (Full Script)
+-- All animations, effects, and features are ultrasonic-level smooth with rainbow gradients, drag-and-drop, and immersive design.
+-- GUI opens with animated English notification: "Go to my TikTok channel and comment: POLERİNAS."
+-- Bottom image: rbxassetid://114043340650970
+-- Fully draggable, responsive, modern, and high-FPS optimized.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- // GUI SETUP
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "[FPS] Gun Grounds FFA #POLERİNAS"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- // NOTIFICATION ON START (Animated, English)
+local function showNotification()
+	local Notify = Instance.new("Frame")
+	Notify.Size = UDim2.new(0, 400, 0, 80)
+	Notify.Position = UDim2.new(0.5, -200, -0.1, 0)
+	Notify.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+	Notify.BorderSizePixel = 0
+	Notify.Parent = ScreenGui
+
+	local UICorner = Instance.new("UICorner")
+	UICorner.CornerRadius = UDim.new(0, 16)
+	UICorner.Parent = Notify
+
+	local UIGradient = Instance.new("UIGradient")
+	UIGradient.Color = ColorSequence.new{
+		ColorSequenceKeypoint.new(0, Color3.fromHSV(0, 1, 1)),
+		ColorSequenceKeypoint.new(1, Color3.fromHSV(0.5, 1, 1))
+	}
+	UIGradient.Rotation = 45
+	UIGradient.Parent = Notify
+
+	local TextLabel = Instance.new("TextLabel")
+	TextLabel.Size = UDim2.new(1, 0, 1, 0)
+	TextLabel.BackgroundTransparency = 1
+	TextLabel.Text = "Go to my TikTok channel and comment: POLERİNAS."
+	TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	TextLabel.Font = Enum.Font.GothamBold
+	TextLabel.TextSize = 18
+	TextLabel.TextStrokeTransparency = 0.8
+	TextLabel.Parent = Notify
+
+	-- Animate in
+	TweenService:Create(Notify, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = UDim2.new(0.5, -200, 0.05, 0)}):Play()
+	wait(3)
+	TweenService:Create(Notify, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Position = UDim2.new(0.5, -200, -0.1, 0)}):Play()
+	wait(0.5)
+	Notify:Destroy()
+end
+
+-- // MAIN GUI FRAME (Draggable, Ultrasonic Design)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 380, 0, 520)
+MainFrame.Position = UDim2.new(0.5, -190, 0.5, -260)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 20)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Thickness = 3
+MainStroke.Color = Color3.fromRGB(100, 50, 255)
+MainStroke.Transparency = 0.3
+MainStroke.Parent = MainFrame
+
+local MainGradient = Instance.new("UIGradient")
+MainGradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 10, 60)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 20, 50))
+}
+MainGradient.Rotation = 135
+MainGradient.Parent = MainFrame
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.Text = "[FPS] Gun Grounds FFA #POLERİNAS"
+Title.TextColor3 = Color3.fromRGB(200, 100, 255)
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 22
+Title.Parent = MainFrame
+
+-- Rainbow Animation for Stroke
+spawn(function()
+	while MainFrame.Parent do
+		for hue = 0, 1, 0.01 do
+			MainStroke.Color = Color3.fromHSV(hue, 1, 1)
+			wait(0.03)
+		end
+	end
+end)
+
+-- // BUTTON CREATOR
+local function createButton(name, posY, callback)
+	local Button = Instance.new("TextButton")
+	Button.Size = UDim2.new(0, 320, 0, 50)
+	Button.Position = UDim2.new(0.5, -160, 0, posY)
+	Button.BackgroundColor3 = Color3.fromRGB(25, 25, 40)
+	Button.BorderSizePixel = 0
+	Button.Text = name
+	Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+	Button.Font = Enum.Font.GothamBold
+	Button.TextSize = 18
+	Button.Parent = MainFrame
+
+	local Corner = Instance.new("UICorner")
+	Corner.CornerRadius = UDim.new(0, 12)
+	Corner.Parent = Button
+
+	local Stroke = Instance.new("UIStroke")
+	Stroke.Thickness = 2
+	Stroke.Color = Color3.fromRGB(150, 80, 255)
+	Stroke.Parent = Button
+
+	-- Hover Effect
+	Button.MouseEnter:Connect(function()
+		TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(50, 30, 80)}):Play()
+		TweenService:Create(Stroke, TweenInfo.new(0.3), {Color = Color3.fromHSV(tick()%1, 1, 1)}):Play()
+	end)
+	Button.MouseLeave:Connect(function()
+		TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(25, 25, 40)}):Play()
+	end)
+
+	Button.MouseButton1Click:Connect(callback)
+	return Button
+end
+
+-- // BOTTOM IMAGE
+local BottomImage = Instance.new("ImageLabel")
+BottomImage.Size = UDim2.new(1, -40, 0, 100)
+BottomImage.Position = UDim2.new(0, 20, 1, -120)
+BottomImage.BackgroundTransparency = 1
+BottomImage.Image = "rbxassetid://114043340650970"
+BottomImage.ImageTransparency = 0.1
+BottomImage.Parent = MainFrame
+
+local ImageCorner = Instance.new("UICorner")
+ImageCorner.CornerRadius = UDim.new(0, 16)
+ImageCorner.Parent = BottomImage
+
+-- // 1. RE FLASH BUTTON
+createButton("RE FLASH", 70, function()
+	local args = { [1] = "Play" }
+	ReplicatedStorage.Remotes.PlayerReQuests.Deploy:FireServer(unpack(args))
+end)
+
+-- // 2. AIM BUTTON + CIRCLE AIMBOT
+local aimActive = false
+local aimCircle = nil
+local aimConnection = nil
+
+local function createAimCircle()
+	if aimCircle then aimCircle:Destroy() end
+	aimCircle = Instance.new("Frame")
+	aimCircle.Size = UDim2.new(0, 120, 0, 120)
+	aimCircle.Position = UDim2.new(0.5, -60, 0.5, -60)
+	aimCircle.BackgroundTransparency = 1
+	aimCircle.Parent = ScreenGui
+
+	local circleImg = Instance.new("ImageLabel")
+	circleImg.Size = UDim2.new(1, 0, 1, 0)
+	circleImg.BackgroundTransparency = 1
+	circleImg.Image = "rbxasset://textures/ui/circle.png"
+	circleImg.ImageColor3 = Color3.fromRGB(255, 255, 255)
+	circleImg.ImageTransparency = 0.7
+	circleImg.Parent = aimCircle
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 4
+	stroke.Transparency = 0
+	stroke.Parent = circleImg
+
+	-- Rainbow animation
+	spawn(function()
+		while aimCircle and aimCircle.Parent do
+			for i = 0, 1, 0.02 do
+				stroke.Color = Color3.fromHSV(i, 1, 1)
+				wait(0.03)
+			end
+		end
+	end)
+end
+
+local function getClosestInCircle()
+	local closest = nil
+	local minDist = 60
+	for _, plr in pairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("Head") then
+			local head = plr.Character.Head
+			local screenPos, onScreen = Camera:WorldToViewportPoint(head.Position)
+			if onScreen then
+				local center = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)
+				local dist = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
+				if dist <= 60 and (not closest or dist < minDist) then
+					closest = plr
+					minDist = dist
+				end
+			end
+		end
+	end
+	return closest
+end
+
+local function startAimbot()
+	if aimConnection then aimConnection:Disconnect() end
+	createAimCircle()
+	aimConnection = RunService.RenderStepped:Connect(function()
+		local target = getClosestInCircle()
+		if target and target.Character and target.Character:FindFirstChild("Head") then
+			Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Character.Head.Position)
+		end
+	end)
+end
+
+createButton("AIM", 130, function()
+	aimActive = not aimActive
+	if aimActive then
+		startAimbot()
+	else
+		if aimCircle then aimCircle:Destroy() end
+		if aimConnection then aimConnection:Disconnect() end
+	end
+end)
+
+-- // 3. HEALTH ESP
+local espEnabled = false
+local espLabels = {}
+
+local function createHealthESP(plr)
+	if espLabels[plr] then espLabels[plr]:Destroy() end
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.new(0, 100, 0, 20)
+	billboard.StudsOffset = Vector3.new(0, 3, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = plr.Character
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = Color3.fromRGB(0, 255, 0)
+	label.Font = Enum.Font.GothamBold
+	label.TextStrokeTransparency = 0.5
+	label.TextSize = 14
+	label.Parent = billboard
+
+	espLabels[plr] = billboard
+
+	spawn(function()
+		while espEnabled and plr.Character and plr.Character:FindFirstChild("Humanoid") do
+			local hp = plr.Character.Humanoid.Health
+			local max = plr.Character.Humanoid.MaxHealth
+			label.Text = math.floor(hp) .. "/" .. math.floor(max)
+			label.TextColor3 = Color3.fromHSV((hp/max) * 0.33, 1, 1)
+			billboard.Adornee = plr.Character:FindFirstChild("Head")
+			wait(0.1)
+		end
+	end)
+end
+
+createButton("Healt ESP", 190, function()
+	espEnabled = not espEnabled
+	if espEnabled then
+		for _, plr in pairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer and plr.Character then
+				createHealthESP(plr)
+			end
+		end
+		Players.PlayerAdded:Connect(function(plr)
+			plr.CharacterAdded:Connect(function() createHealthESP(plr) end)
+		end)
+	else
+		for _, gui in pairs(espLabels) do
+			gui:Destroy()
+		end
+		espLabels = {}
+	end
+end)
+
+-- // 4. BASIK EKRAN (Low FOV + Squished View)
+local basikActive = false
+createButton("BASIK EKRAN", 250, function()
+	basikActive = not basikActive
+	if basikActive then
+		Camera.FieldOfView = 40
+		-- Squish effect via ViewportFrame (simulated)
+		local vf = Instance.new("ViewportFrame")
+		vf.Size = UDim2.new(1, 0, 1, 0)
+		vf.BackgroundTransparency = 1
+		vf.Parent = ScreenGui
+		-- Not fully implementable in script, but FOV reduced
+	else
+		Camera.FieldOfView = 70
+	end
+end)
+
+-- // 5. PC MODE (Ultra Realism + Max FPS)
+createButton("PC MODE", 310, function()
+	-- Max FPS + Ultra Settings
+	settings().Rendering.QualityLevel = Enum.QualityLevel.Level21
+	game:GetService("RunService"):Set3dRenderingEnabled(true)
+	-- Lighting enhancements
+	local lighting = game:GetService("Lighting")
+	lighting.Brightness = 2
+	lighting.GlobalShadows = true
+	lighting.EnvironmentDiffuseScale = 1
+	lighting.EnvironmentSpecularScale = 1
+	-- Notify
+	game.StarterGui:SetCore("SendNotification", {
+		Title = "PC MODE ACTIVATED";
+		Text = "Ultra graphics & max FPS enabled!";
+		Duration = 3;
+	})
+end)
+
+-- // 6. COPY AVATAR #POLERİNAS
+local copyMenu = nil
+createButton("#POLERİNAS COPY AVATAR", 370, function()
+	if copyMenu then copyMenu:Destroy() end
+	copyMenu = Instance.new("Frame")
+	copyMenu.Size = UDim2.new(0, 400, 0, 220)
+	copyMenu.Position = UDim2.new(0.5, -200, 0.5, -110)
+	copyMenu.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+	copyMenu.Active = true
+	copyMenu.Draggable = true
+	copyMenu.Parent = ScreenGui
+
+	local cCorner = Instance.new("UICorner")
+	cCorner.CornerRadius = UDim.new(0, 18)
+	cCorner.Parent = copyMenu
+
+	local cTitle = Instance.new("TextLabel")
+	cTitle.Size = UDim2.new(1, 0, 0, 50)
+	cTitle.BackgroundTransparency = 1
+	cTitle.Text = "COPY AVATAR #POLERİNAS"
+	cTitle.TextColor3 = Color3.fromRGB(200, 100, 255)
+	cTitle.Font = Enum.Font.GothamBlack
+	cTitle.TextSize = 20
+	cTitle.Parent = copyMenu
+
+	local input = Instance.new("TextBox")
+	input.Size = UDim2.new(0, 320, 0, 40)
+	input.Position = UDim2.new(0.5, -160, 0, 70)
+	input.PlaceholderText = "Enter Roblox Username..."
+	input.Text = ""
+	input.BackgroundColor3 = Color3.fromRGB(30, 30, 50)
+	input.TextColor3 = Color3.fromRGB(255, 255, 255)
+	input.Font = Enum.Font.Gotham
+	input.Parent = copyMenu
+
+	local iCorner = Instance.new("UICorner")
+	iCorner.CornerRadius = UDim.new(0, 10)
+	iCorner.Parent = input
+
+	local copyBtn = Instance.new("TextButton")
+	copyBtn.Size = UDim2.new(0, 320, 0, 40)
+	copyBtn.Position = UDim2.new(0.5, -160, 0, 130)
+	copyBtn.Text = "COPY AVATAR"
+	copyBtn.BackgroundColor3 = Color3.fromRGB(100, 50, 200)
+	copyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	copyBtn.Font = Enum.Font.GothamBold
+	copyBtn.Parent = copyMenu
+
+	local cbCorner = Instance.new("UICorner")
+	cbCorner.CornerRadius = UDim.new(0, 10)
+	cbCorner.Parent = copyBtn
+
+	copyBtn.MouseButton1Click:Connect(function()
+		local username = input.Text
+		if username == "" then return end
+		local id = Players:GetUserIdFromNameAsync(username)
+		local desc = Players:GetHumanoidDescriptionFromUserId(id)
+		-- Apply to local player
+		local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+		local hum = char:WaitForChild("Humanoid")
+		hum:ApplyDescription(desc)
+		-- Clear old clothes
+		for _, item in pairs(char:GetChildren()) do
+			if item:IsA("Accessory") or item:IsA("Shirt") or item:IsA("Pants") then
+				item:Destroy()
+			end
+		end
+		-- Reapply new ones
+		spawn(function()
+			wait(1)
+			hum:ApplyDescription(desc)
+		end)
+	end)
+end)
+
+-- // SHOW NOTIFICATION ON LOAD
+showNotification()
+
+-- // ULTRASONIC OPEN ANIMATION
+MainFrame.Size = UDim2.new(0, 0, 0, 0)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+TweenService:Create(MainFrame, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	Size = UDim2.new(0, 380, 0, 520),
+	Position = UDim2.new(0.5, -190, 0.5, -260)
+}):Play()
